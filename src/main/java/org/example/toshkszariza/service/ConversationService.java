@@ -1,6 +1,7 @@
 package org.example.toshkszariza.service;
 
 import org.example.toshkszariza.domain.ApplicationStatus;
+import org.example.toshkszariza.domain.ApplicationRegion;
 import org.example.toshkszariza.domain.ApplicationAttachmentType;
 import org.example.toshkszariza.domain.ConversationStep;
 import org.example.toshkszariza.domain.ServiceApplication;
@@ -22,16 +23,50 @@ public class ConversationService {
     private final UserConversationRepository conversationRepository;
     private final ServiceApplicationRepository applicationRepository;
     private final Map<ConversationStep, ConversationStepHandler> handlers;
+    private final AdminService adminService;
 
     public ConversationService(
             UserConversationRepository conversationRepository,
             ServiceApplicationRepository applicationRepository,
-            List<ConversationStepHandler> stepHandlers
+            List<ConversationStepHandler> stepHandlers,
+            AdminService adminService
     ) {
         this.conversationRepository = conversationRepository;
         this.applicationRepository = applicationRepository;
+        this.adminService = adminService;
         this.handlers = new EnumMap<>(ConversationStep.class);
         stepHandlers.forEach(handler -> handlers.put(handler.supportedStep(), handler));
+    }
+
+    @Transactional
+    public void beginAdminRegionChange(long chatId, long userId) {
+        assertAdmin(userId);
+        UserConversation conversation = getOrCreate(chatId, userId);
+        if (conversation.getStep() != ConversationStep.IDLE
+                && conversation.getStep() != ConversationStep.WAITING_ADMIN_REGION) {
+            throw new BotBusinessException("Avval joriy arizani yuboring yoki bekor qiling.");
+        }
+        conversation.moveTo(ConversationStep.WAITING_ADMIN_REGION);
+    }
+
+    @Transactional
+    public ApplicationRegion changeAdminRegion(long chatId, long userId, String label) {
+        assertAdmin(userId);
+        UserConversation conversation = getOwnedConversation(chatId, userId);
+        if (conversation.getStep() != ConversationStep.WAITING_ADMIN_REGION) {
+            throw new BotBusinessException("Avval «Hududimni o'zgartirish» tugmasini bosing.");
+        }
+        ApplicationRegion region = ApplicationRegion.fromLabel(label)
+                .orElseThrow(() -> new BotBusinessException("Hududni pastdagi KSZ tugmalaridan tanlang."));
+        conversation.setRegion(region);
+        conversation.moveTo(ConversationStep.IDLE);
+        return region;
+    }
+
+    private void assertAdmin(long userId) {
+        if (!adminService.isAdmin(userId)) {
+            throw new BotBusinessException("Bu amal faqat administrator uchun.");
+        }
     }
 
     @Transactional

@@ -112,6 +112,10 @@ public class TelegramUpdateHandler {
             showUserApplications(destination, userId, admin);
             return;
         }
+        if ("🗺 Hududimni o'zgartirish".equals(text)) {
+            beginAdminRegionChange(destination, userId);
+            return;
+        }
         if ("🗂 Kutilayotgan arizalar".equals(text)) {
             showPending(destination, userId);
             return;
@@ -157,6 +161,18 @@ public class TelegramUpdateHandler {
         }
 
         ConversationStep step = conversationService.currentStep(userId);
+        if (step == ConversationStep.WAITING_ADMIN_REGION) {
+            try {
+                var region = conversationService.changeAdminRegion(chatId, userId, text);
+                api.sendMessage(destination,
+                        "✅ Hududingiz «" + BotTexts.escape(region.label())
+                                + "» qilib saqlandi. Keyingi arizalaringiz shu hudud bilan yuboriladi.",
+                        mainMenu(userId));
+            } catch (BotBusinessException exception) {
+                api.sendMessage(destination, "⚠️ " + BotTexts.escape(exception.getMessage()), BotKeyboards.regions());
+            }
+            return;
+        }
         if (step == ConversationStep.IDLE) {
             // Guruhdagi oddiy suhbatlarga bot aralashmaydi; ariza faqat /new bilan boshlanadi.
             if (message.chat().isPrivate()) {
@@ -241,6 +257,7 @@ public class TelegramUpdateHandler {
             case "addadmin" -> beginAdminAdd(destination, userId);
             case "admins" -> showAdmins(destination, userId);
             case "week" -> showWeeklyStatistics(destination, userId);
+            case "region" -> beginAdminRegionChange(destination, userId);
             case "bind" -> bindReviewChat(message, destination, userId);
             case "id" -> api.sendMessage(
                     destination,
@@ -254,6 +271,18 @@ public class TelegramUpdateHandler {
                     mainMenu(userId)
             );
             default -> api.sendMessage(destination, "Noma'lum buyruq. /help ni bosing.", mainMenu(userId));
+        }
+    }
+
+    private void beginAdminRegionChange(TelegramDestination destination, long userId) {
+        try {
+            conversationService.beginAdminRegionChange(destination.chatId(), userId);
+            applicationService.cancelRejection(userId);
+            broadcastService.cancel(userId);
+            adminManagementService.cancel(userId);
+            api.sendMessage(destination, BotTexts.prompt(ConversationStep.WAITING_ADMIN_REGION), BotKeyboards.regions());
+        } catch (BotBusinessException exception) {
+            api.sendMessage(destination, "⚠️ " + BotTexts.escape(exception.getMessage()), mainMenu(userId));
         }
     }
 
@@ -596,7 +625,7 @@ public class TelegramUpdateHandler {
     private Object keyboardFor(ConversationStep step, boolean admin) {
         return switch (step) {
             case WAITING_PHONE -> BotKeyboards.phone();
-            case WAITING_REGION -> BotKeyboards.regions();
+            case WAITING_REGION, WAITING_ADMIN_REGION -> BotKeyboards.regions();
             case WAITING_CATEGORY -> BotKeyboards.categories();
             case IDLE -> BotKeyboards.mainMenu(admin);
             case CONFIRMING -> BotKeyboards.draftConfirmation();

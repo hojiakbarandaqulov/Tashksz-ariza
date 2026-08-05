@@ -21,6 +21,7 @@ public final class BotKeyboards {
         List<List<Map<String, Object>>> rows = new ArrayList<>();
         rows.add(List.of(button("📥 Yangi ariza"), button("📋 Arizalarim")));
         if (admin) {
+            rows.add(List.of(button("🗺 Hududimni o'zgartirish")));
             rows.add(List.of(button("📣 Xabar yuborish"), button("📊 7 kunlik hisobot")));
         }
         if (superAdmin) {

@@ -38,6 +38,38 @@ class ApplicationFlowIntegrationTest {
     private ReviewChatService reviewChatService;
 
     @Test
+    void adminCanChangeOwnRegionWithoutSubmittingAnApplication() {
+        conversationService.beginAdminRegionChange(ADMIN_ID, ADMIN_ID);
+        conversationService.changeAdminRegion(ADMIN_ID, ADMIN_ID, "Sergeli KSZ");
+        assertThat(conversationService.currentStep(ADMIN_ID)).isEqualTo(ConversationStep.IDLE);
+
+        conversationService.beginAdminRegionChange(ADMIN_ID, ADMIN_ID);
+        assertThatThrownBy(() -> conversationService.changeAdminRegion(ADMIN_ID, ADMIN_ID, "Noma'lum"))
+                .isInstanceOf(BotBusinessException.class);
+        assertThat(conversationService.currentStep(ADMIN_ID)).isEqualTo(ConversationStep.WAITING_ADMIN_REGION);
+        conversationService.cancel(ADMIN_ID, ADMIN_ID);
+        assertThat(conversationService.draft(ADMIN_ID, ADMIN_ID).region().label()).isEqualTo("Sergeli KSZ");
+
+        conversationService.beginAdminRegionChange(ADMIN_ID, ADMIN_ID);
+        conversationService.changeAdminRegion(ADMIN_ID, ADMIN_ID, "Bektemir KSZ");
+        assertThat(applicationService.userApplications(ADMIN_ID)).isEmpty();
+        assertThat(conversationService.startNew(ADMIN_ID, ADMIN_ID))
+                .isEqualTo(ConversationStep.WAITING_APPLICATION_DETAILS);
+        assertThat(conversationService.draft(ADMIN_ID, ADMIN_ID).region().label()).isEqualTo("Bektemir KSZ");
+        assertThatThrownBy(() -> conversationService.beginAdminRegionChange(ADMIN_ID, ADMIN_ID))
+                .isInstanceOf(BotBusinessException.class);
+        assertThat(conversationService.currentStep(ADMIN_ID)).isEqualTo(ConversationStep.WAITING_APPLICATION_DETAILS);
+    }
+
+    @Test
+    void regularUserCannotUseAdminRegionChange() {
+        assertThatThrownBy(() -> conversationService.beginAdminRegionChange(CHAT_ID, USER_ID))
+                .isInstanceOf(BotBusinessException.class);
+        assertThatThrownBy(() -> conversationService.changeAdminRegion(CHAT_ID, USER_ID, "Bektemir KSZ"))
+                .isInstanceOf(BotBusinessException.class);
+    }
+
+    @Test
     void applicationCanBeRejectedCorrectedResubmittedAndAccepted() {
         conversationService.startNew(CHAT_ID, USER_ID);
         assertStep("Chilonzor KSZ", ConversationStep.WAITING_APPLICATION_DETAILS);

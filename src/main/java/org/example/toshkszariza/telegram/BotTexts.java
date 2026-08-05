@@ -29,6 +29,7 @@ public final class BotTexts {
         String adminCommand = admin
                 ? "\n/pending — ko'rib chiqilmagan arizalar\n/broadcast — barcha userlarga xabar"
                         + "\n/week — oxirgi 7 kunlik hisobot"
+                        + "\n/region — o'z hududimni o'zgartirish"
                 : "";
         String superAdminCommand = superAdmin
                 ? "\n/addadmin — yangi admin qo'shish\n/admins — adminlar ro'yxati"
@@ -48,6 +49,7 @@ public final class BotTexts {
             case WAITING_PHONE -> "📞 <b>Telefon raqamingizni</b> yuboring:\nMasalan: +998 90 123 45 67";
             case WAITING_ORGANIZATION -> "🏢 <b>Korxona nomini</b> kiriting:";
             case WAITING_REGION -> "📍 <b>Hududni tanlang:</b>";
+            case WAITING_ADMIN_REGION -> "📍 <b>O'zingizning yangi hududingizni tanlang:</b>";
             case WAITING_CATEGORY -> "📌 <b>Kategoriyani</b> tanlang:";
             case WAITING_DESCRIPTION -> "📝 Muammoni batafsil <b>tavsiflang</b> (10–2000 belgi):";
             case WAITING_APPLICATION_DETAILS -> "🏢 <b>Kompaniya nomi, telefon va arizani yozing:</b>\n\n"

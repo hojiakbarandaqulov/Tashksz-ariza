@@ -12,7 +12,8 @@ class BotKeyboardsTest {
 
         assertThat(menu)
                 .doesNotContain("Kutilayotgan arizalar")
-                .contains("Xabar yuborish", "7 kunlik hisobot");
+                .contains("Xabar yuborish", "7 kunlik hisobot", "Hududimni o'zgartirish");
+        assertThat(BotKeyboards.mainMenu(false).toString()).doesNotContain("Hududimni o'zgartirish");
     }
 
     @Test

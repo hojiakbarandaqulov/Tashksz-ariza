@@ -6,6 +6,7 @@ Spring Boot va Java 17 da yozilgan arizalarni qabul qilish boti. Foydalanuvchi a
 
 - Buyurtmachi belgilagan 13 ta KSZ/SZ hududini chiroyli tugmalar orqali tanlash.
 - Hududni har bir foydalanuvchidan faqat bir marta so'rash va keyingi arizalarda avtomatik qo'yish.
+- Admin o'z hududini «🗺 Hududimni o'zgartirish» tugmasi yoki `/region` orqali ariza yaratmasdan almashtirishi mumkin. Yangi hudud keyingi arizalariga qo'yiladi; eski arizalar o'zgarmaydi. Tanlovni `/cancel` bilan bekor qilish mumkin.
 - Hudud tanlangandan keyin foydalanuvchining bitta oddiy xabarini ariza tavsifi sifatida qabul qilish.
 - Har bir Telegram foydalanuvchisiga faqat o'z arizalarini `/my` va `📋 Arizalarim` orqali ko'rsatish.
 - Admin yozgan umumiy xabarni preview va tasdiqlashdan keyin barcha userlarga fon rejimida yuborish.
